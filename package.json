@@ -1,0 +1,1 @@
+{"dependencies":{"@vercel/kv":"^3.0.0","web-push":"^3.6.7"},"description":"Kitchen Checklist as a home-screen PWA on Vercel, with real lock-screen web-push notifications (VAPID, no third-party push account).","engines":{"node":">=18"},"name":"kitchen-checklist-vercel","private":true,"version":"1.0.0"}
