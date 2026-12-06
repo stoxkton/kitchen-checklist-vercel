@@ -210,3 +210,27 @@ hour** — not at an exact minute. So the push lands sometime
   the other, because each phone's checklist saves on that phone.
   Once the Vercel push is proven, the home-screen icon should
   point at the Vercel URL and the GitHub copy can stay as a backup.
+
+## Dec 6 bug: subscriptions saved but never readable (fixed)
+
+Symptom: the app said "Notifications are ON… Saved to server ✓ — 0
+phone(s) on file" and test pushes sent to 0 phones, even though
+`/api/subscribe` returned `ok:true` right after saving.
+
+Root cause: `@vercel/kv` (`@upstash/redis`) **auto-deserializes** hash
+values on read — a value stored as a JSON string comes back from
+`hgetall()` as an object. `loadSubs()` in `api/_lib.js` then ran
+`JSON.parse()` on that object, which throws (`"[object Object]"`),
+and the catch silently dropped every subscription on every read. The
+data was in KV all along; nothing was ever read back.
+
+Fix: `loadSubs()` now accepts both shapes (object as-is, string via
+`JSON.parse`) and only keeps records with a real endpoint. Verified
+with a stubbed-KV round trip: save → load returns 1, re-save stays 1.
+
+`/api/kv-diag` (secret-gated, same PUSH_SECRET) proves it live:
+env presence (booleans only), a marker round-trip across invocations,
+and a JSON-string round trip showing the value arrives already parsed.
+`?action=clear` wipes the `kc:subs` hash — use once after this fix to
+remove the stale test subscription left in KV by an earlier curl probe,
+then have Stockton re-open the app (it re-saves on open).

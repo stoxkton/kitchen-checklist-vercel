@@ -61,12 +61,28 @@ function getVapid() {
 async function loadSubs() {
   var all = (await kv.hgetall(SUBS_KEY)) || {};
   return Object.keys(all).map(function (id) {
-    try {
-      return JSON.parse(all[id]);
-    } catch (e) {
-      return null;
+    var v = all[id];
+    // BUG FIX (Dec 6): @vercel/kv / @upstash/redis AUTO-DESERIALIZES hash
+    // values on read — a value stored as a JSON string comes back from
+    // hgetall() as an OBJECT, not a string. The old code did
+    // JSON.parse(all[id]) on every value; JSON.parse(object) coerces it
+    // to "[object Object]", throws, and the catch below turned it into
+    // null — so EVERY stored subscription was silently dropped on EVERY
+    // read (subscribe returned ok:true with subscriptions:0 in the same
+    // call that had just saved it). Handle both shapes: object as-is,
+    // string via JSON.parse.
+    if (v && typeof v === "object") return v;
+    if (typeof v === "string") {
+      try {
+        return JSON.parse(v);
+      } catch (e) {
+        return null;
+      }
     }
-  }).filter(Boolean);
+    return null;
+  }).filter(function (r) {
+    return r && r.subscription && r.subscription.endpoint;
+  });
 }
 
 async function saveSub(record) {
