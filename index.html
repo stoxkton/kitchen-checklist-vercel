@@ -2084,6 +2084,22 @@
     }).catch(function () { return null; });
   }
 
+  // Save this phone's push subscription on the server. Idempotent:
+  // the server keys records by endpoint hash, so re-saving is safe.
+  // Resolves with the server's reply {ok:true, subscriptions:N}.
+  function saveSubscription(sub) {
+    return fetch("/api/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: sub.toJSON(), tidyDone: dailyDone(), tidyDate: denverDate() })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error((data && data.error) || ("server said " + res.status));
+        return data;
+      });
+    });
+  }
+
   function reportTidy() {
     return currentSubscription().then(function (sub) {
       if (!sub) return;
@@ -2091,6 +2107,10 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ endpoint: sub.endpoint, done: dailyDone(), date: denverDate() })
+      }).then(function (res) {
+        // Server has never seen this phone: re-save the subscription
+        // instead of silently staying unsaved (the Dec 6 bug).
+        if (res.status === 404) return saveSubscription(sub).catch(function () {});
       }).catch(function () {});
     }).catch(function () {});
   }
@@ -2105,16 +2125,30 @@
       return Promise.resolve();
     }
     return currentSubscription().then(function (sub) {
-      if (sub) {
-        setStatus("Notifications are ON for this phone. You will get one short alert at 3:50 PM if today's tidy isn't done.");
+      if (!sub) {
+        if (Notification.permission === "denied") {
+          setStatus("Notifications are off — allow them in iOS Settings > Notifications > Kitchen Checklist, then come back.");
+        } else {
+          setStatus("Notifications are off. Tap below to turn them on.");
+          showTest(false);
+        }
+        return;
+      }
+      // A local subscription exists, but that alone does NOT mean the
+      // server has it — on Dec 6 the phone said ON while the server
+      // had 0 phones saved. Re-save now (idempotent) and show what
+      // the server actually says.
+      setStatus("Notifications are on on this phone — checking the server save…");
+      showTest(false);
+      return saveSubscription(sub).then(function (data) {
+        var n = (data && typeof data.subscriptions === "number") ? data.subscriptions : 1;
+        setStatus("Notifications are ON for this phone. Saved to server \u2713 — " + n + " phone(s) on file. You will get one short alert at 3:50 PM if today's tidy isn't done.");
         showTest(true);
         if (enableBtn) enableBtn.textContent = "Notifications are on";
-      } else if (Notification.permission === "denied") {
-        setStatus("Notifications are off — allow them in iOS Settings > Notifications > Kitchen Checklist, then come back.");
-      } else {
-        setStatus("Notifications are off. Tap below to turn them on.");
+      }).catch(function (e) {
+        setStatus("Notifications are ON on this phone, but the server did NOT save it: " + (e && e.message ? e.message : e) + " Tap the green button again.");
         showTest(false);
-      }
+      });
     });
   }
 
@@ -2129,6 +2163,7 @@
     }
     if (!isStandalone()) {
       setStatus("Open this app from the home-screen icon first, then tap here again — iPhone only allows notifications from the installed app.");
+      return;
     }
     navigator.serviceWorker.register("/sw.js").then(function (reg) {
       return Notification.requestPermission().then(function (perm) {
@@ -2143,13 +2178,10 @@
       });
     }).then(function (sub) {
       if (!sub) return;
-      return fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscription: sub.toJSON(), tidyDone: dailyDone(), tidyDate: denverDate() })
-      }).then(function (res) {
-        if (!res.ok) throw new Error("the server did not save the subscription");
-        setStatus("Notifications are ON for this phone. You will get one short alert at 3:50 PM if today's tidy isn't done.");
+      setStatus("Saving this phone on the server…");
+      return saveSubscription(sub).then(function (data) {
+        var n = (data && typeof data.subscriptions === "number") ? data.subscriptions : 1;
+        setStatus("Notifications are ON for this phone. Saved to server \u2713 — " + n + " phone(s) on file. You will get one short alert at 3:50 PM if today's tidy isn't done.");
         showTest(true);
         if (enableBtn) enableBtn.textContent = "Notifications are on";
       });
@@ -2165,7 +2197,7 @@
     fetch("/api/test-push?secret=" + encodeURIComponent(secret))
       .then(function (res) { return res.json(); })
       .then(function (data) {
-        if (data && data.ok) setStatus("Test sent to " + data.sent + " phone(s). Check your lock screen.");
+        if (data && data.ok) setStatus("Test sent to " + data.sent + " of " + data.subscriptions + " phone(s) on file. Check your lock screen.");
         else setStatus("Test failed: " + (data && data.error ? data.error : "unknown error"));
       })
       .catch(function (e) { setStatus("Test failed: " + (e && e.message ? e.message : e)); });

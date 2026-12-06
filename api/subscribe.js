@@ -20,7 +20,8 @@ module.exports = async function (req, res) {
       tidyDate: typeof body.tidyDate === "string" ? body.tidyDate : null,
     };
     await lib.saveSub(record);
-    return lib.sendJson(res, 200, { ok: true });
+    var subs = await lib.loadSubs();
+    return lib.sendJson(res, 200, { ok: true, subscriptions: subs.length });
   } catch (e) {
     return lib.sendJson(res, 500, { ok: false, error: String((e && e.message) || e) });
   }

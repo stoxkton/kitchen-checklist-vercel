@@ -19,6 +19,7 @@ module.exports = async function (req, res) {
     var subs = await lib.loadSubs();
     var sent = 0;
     var failed = 0;
+    var failedDetails = [];
     for (var i = 0; i < subs.length; i++) {
       try {
         await lib.sendPush(subs[i], {
@@ -29,12 +30,17 @@ module.exports = async function (req, res) {
         sent++;
       } catch (e) {
         failed++;
+        failedDetails.push({ statusCode: (e && e.statusCode) || null });
+        // Delete ONLY on 410/404: that is Apple's "this subscription is
+        // gone" answer. Any other failure (bad VAPID, network blip,
+        // Apple 5xx) must NOT delete the phone — deleting on a transient
+        // error is how a working phone silently stops getting pushes.
         if (e && (e.statusCode === 410 || e.statusCode === 404)) {
           await lib.deleteSub(subs[i].id);
         }
       }
     }
-    return lib.sendJson(res, 200, { ok: true, sent: sent, failed: failed, subscriptions: subs.length });
+    return lib.sendJson(res, 200, { ok: true, sent: sent, failed: failed, failedDetails: failedDetails, subscriptions: subs.length });
   } catch (e) {
     return lib.sendJson(res, 500, { ok: false, error: String((e && e.message) || e) });
   }

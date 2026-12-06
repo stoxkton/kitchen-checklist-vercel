@@ -153,6 +153,31 @@ hour** — not at an exact minute. So the push lands sometime
   skips 1; tidy not done → cron sends 1 with the exact alert
   title/body; test-push with a wrong secret → 401, nothing sent;
   with the right secret → sends; `GET /api/subscribe` → 405.
+- Dec 6 fix (server-verified save): subscribe now returns the stored
+  phone count; the app re-saves its local subscription on every
+  open and shows "Saved to server ✓ — N phone(s) on file" only when
+  the server confirms it; a failed save shows the reason instead of
+  "ON". `/api/subs-count` (secret-gated) reports the stored count
+  without sending anything. Verified with stubbed KV: save → 1,
+  re-save → still 1, subs-count good secret → 1 / bad secret → 401,
+  tidy unknown endpoint → 404 (client re-saves), test-push →
+  sent 1, sub survives repeat sends.
+
+## Dec 6 bug — phone said ON, server had 0 phones
+
+- Root cause: the Settings status only checked the *local*
+  `pushManager` subscription. A local subscription can exist while
+  the server never stored it (e.g. the `/api/subscribe` POST failed
+  once, or the phone subscribed before the server was ready) — and
+  nothing ever retried it. Test pushes then correctly reported
+  "0 phone(s)".
+- Fix: the app now re-saves its subscription on every open
+  (idempotent, keyed by endpoint hash) and only claims ON when the
+  server confirms the save. `/api/tidy` returning 404 also triggers
+  a re-save. Deletion still happens only on Apple 410/404.
+- The live VAPID public key is baked into `index.html` in this
+  folder (public key only — the private key lives only in Vercel
+  env vars, never in git).
 
 ## NOT verified (cannot be, without Dad's deploy)
 

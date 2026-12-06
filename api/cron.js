@@ -39,6 +39,10 @@ module.exports = async function (req, res) {
         sent++;
       } catch (e) {
         failed++;
+        // Delete ONLY on 410/404: Apple's "this subscription is gone".
+        // Any other failure (bad VAPID, network blip, Apple 5xx) must
+        // NOT delete the phone — deleting on a transient error is how a
+        // working phone silently stops getting pushes.
         if (e && (e.statusCode === 410 || e.statusCode === 404)) {
           await lib.deleteSub(record.id);
         }
