@@ -653,6 +653,33 @@
 .push-btn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#164636;color:#fff;font-weight:700;font-size:16px;margin:8px 0;cursor:pointer}
 .push-btn-secondary{background:transparent;color:inherit;border:1px solid currentColor}
 </style>
+
+<style id="kc-zones-css">
+.zone-nav{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.zone-nav::-webkit-scrollbar{display:none}
+.zone-btn{flex:0 0 auto;min-height:44px;padding:10px 16px;font-size:15px;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.zone-btn[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.zone-btn .zone-count{font-size:12px;opacity:.75;font-weight:600;margin-left:5px}
+.zone-panel{display:none;padding-bottom:24px}
+body[data-zone="living"] #panel-living,body[data-zone="bathrooms"] #panel-bathrooms,body[data-zone="laundry"] #panel-laundry{display:block}
+body:not([data-zone="kitchen"]) #kitchenZone{display:none}
+input.zone-cb{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:28px;height:28px;min-height:28px;margin:1px 0 0;border:2px solid var(--ink);border-radius:7px;background-color:transparent;cursor:pointer;padding:0}
+input.zone-cb:checked{background-color:var(--check-bg);border-color:var(--check-bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5 6 12 13.5 4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:16px 16px;background-position:center;background-repeat:no-repeat}
+input.zone-cb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.zone-note{margin-top:14px;background:var(--green-soft);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:14.5px;line-height:1.5}
+.zone-note strong{color:var(--green-2)}
+.zone-progress{font-size:13px;font-weight:600;color:var(--green-2);margin-top:10px}
+.need-buy{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14.5px;font-weight:600}
+.need-buy input{flex:1;min-width:0;border:none;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:6px 2px;border-radius:0}
+.need-buy input:focus{outline:none;border-bottom-color:var(--orange)}
+.caddy-drawer{margin-top:18px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sheet)}
+.caddy-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:13px 16px;background:var(--green-soft);color:var(--ink);border:none;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+.caddy-toggle .zone-count{font-size:12px;opacity:.75;font-weight:600;margin-left:5px}
+.caddy-arrow{transition:transform .18s ease;font-size:18px;line-height:1}
+.caddy-drawer.open .caddy-arrow{transform:rotate(180deg)}
+.caddy-body{display:none;padding:4px 16px 18px}
+.caddy-drawer.open .caddy-body{display:block}
+</style>
 </head>
 <body>
 <div class="ptr-indicator" id="ptrIndicator" aria-hidden="true">
@@ -670,6 +697,14 @@
     </div>
   </div>
 
+
+  <nav class="zone-nav" aria-label="Pick your zone">
+    <button type="button" class="zone-btn" data-zone-btn="kitchen" aria-pressed="true">Kitchen</button>
+    <button type="button" class="zone-btn" data-zone-btn="living" aria-pressed="false">Living<span class="zone-count" data-zone-count="living"></span></button>
+    <button type="button" class="zone-btn" data-zone-btn="bathrooms" aria-pressed="false">Bathrooms<span class="zone-count" data-zone-count="bathrooms"></span></button>
+    <button type="button" class="zone-btn" data-zone-btn="laundry" aria-pressed="false">Laundry<span class="zone-count" data-zone-count="laundry"></span></button>
+  </nav>
+  <div id="kitchenZone">
   <h1>Kitchen — <span>done means all of this</span></h1>
   <p class="lede"><strong>Daily tidy every day.</strong> Deep tasks once a week, on your zone week. Initial each day when the walkthrough passes.</p>
   <div class="ptr-hint" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3v10m0 0 3.5-3.5M12 13 8.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Pull down from the top to restart</div>
@@ -761,6 +796,102 @@
       <div class="day" data-day="0"><div class="day-name">Sun<span class="day-dot"></span></div><input class="initial" maxlength="3" aria-label="Sunday initials" autocomplete="off"></div>
     </div>
     <div class="orange-rule" aria-hidden="true"></div>
+  </section>
+
+  </div>
+  <section class="zone-panel" id="panel-living" aria-label="Living rooms checklist">
+    <h1>Living rooms — <span>done means all of this</span></h1>
+    <p class="lede"><strong>Daily tidy every day.</strong> Deep tasks once a week, on your zone week.</p>
+    <div class="zone-progress" data-zone-progress="living"></div>
+    <h2>DAILY TIDY</h2>
+    <ul class="checks">
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="daily" data-reset="daily"><span class="task-text">Everything that belongs elsewhere carried back — dishes to kitchen, clothes and school things to rooms</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="daily" data-reset="daily"><span class="task-text">Cushions and blankets straightened or folded</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="daily" data-reset="daily"><span class="task-text">Surfaces cleared and dusted or wiped — coffee table, side tables, shelves</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="daily" data-reset="daily"><span class="task-text">Remotes, chargers, and game controllers in their one home spot</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="daily" data-reset="daily"><span class="task-text">Floor picked up completely, then vacuumed or swept</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="daily" data-reset="daily"><span class="task-text">Trash and recycling out of the room</span></label></li>
+    </ul>
+    <h2>ONCE THIS WEEK</h2>
+    <ul class="checks">
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="weekly"><span class="task-text">Vacuum properly, including edges and under furniture you can reach</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="living" data-zone-group="weekly"><span class="task-text">Dust shelves, TV stand, and window sills; spot-clean any spills or marks</span></label></li>
+    </ul>
+    <div class="actions"><button type="button" data-zone-reset="living">Start fresh</button></div>
+  </section>
+
+  <section class="zone-panel" id="panel-bathrooms" aria-label="Bathrooms checklist">
+    <h1>Bathrooms — <span>clean in this order</span></h1>
+    <p class="lede"><strong>Cleanest first, dirtiest last. Toilet LAST, always.</strong> Work in number order, top to bottom, never backwards.</p>
+    <div class="zone-progress" data-zone-progress="bathrooms"></div>
+    <div class="zone-note"><strong>CLOTH RULE — NO EXCEPTIONS.</strong> Different cloth for each job: 1) Mirror cloth, 2) Sink / counter cloth, 3) Toilet cloth — toilet ONLY, never sink, mirror, or shower. Toilet cloth straight in the laundry when you finish. Wash hands when gloves come off.</div>
+    <h2>EVERY CLEAN — IN ORDER</h2>
+    <ul class="checks">
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="bathrooms" data-zone-group="every" data-reset="daily"><span class="task-text"><strong>1. Gloves on, window / fan on.</strong> Grab the caddy. Clear everything: trash emptied, products off the counter, dirty towels and clothes off the floor to laundry</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="bathrooms" data-zone-group="every" data-reset="daily"><span class="task-text"><strong>2. Mirror first</strong> — glass cleaner, mirror cloth. No spots or toothpaste splashes</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="bathrooms" data-zone-group="every" data-reset="daily"><span class="task-text"><strong>3. Sink, faucet, and counter</strong> — sink cloth, wiped and disinfected. Products put away neatly</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="bathrooms" data-zone-group="every" data-reset="daily"><span class="task-text"><strong>4. Shower / tub</strong> — scrub walls, tub, faucet, and drain area. Rinse</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="bathrooms" data-zone-group="every" data-reset="daily"><span class="task-text"><strong>5. TOILET — last, with the toilet cloth and brush only.</strong> a) Bowl cleaner under the rim, let it sit. b) Wipe tank and flush handle, then lid top, seat top, seat underside, lid underside. c) Scrub the bowl inside, under the rim, with the toilet brush. d) Close the lid, then flush. e) Wipe the outside base and around the bottom last. Brush back in its holder, never on sink or counter</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="bathrooms" data-zone-group="every" data-reset="daily"><span class="task-text"><strong>6. Floor last</strong> — sweep, then mop or wipe, including behind the toilet</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="bathrooms" data-zone-group="every" data-reset="daily"><span class="task-text"><strong>7. Finish clean:</strong> gloves off, wash hands with soap, hang a fresh hand towel, restock toilet paper with a spare roll in reach</span></label></li>
+    </ul>
+    <div class="zone-note">Safety: never mix bleach with vinegar or ammonia. One product at a time, ventilate, wash hands when you finish.</div>
+
+    <div class="caddy-drawer" id="caddyDrawer">
+      <button type="button" class="caddy-toggle" id="caddyToggle" aria-expanded="false" aria-controls="caddyBody">
+        <span>Caddy<span class="zone-count" data-zone-count="caddy"></span></span>
+        <span class="caddy-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="caddy-body" id="caddyBody">
+<p class="lede" style="margin-top:12px"><strong>Set it up once.</strong></p>
+    <p class="lede">One caddy that lives under a bathroom sink or in the laundry area and travels bathroom to bathroom.</p>
+    <div class="zone-progress" data-zone-progress="caddy"></div>
+    <h2>CLEANERS</h2>
+    <ul class="checks">
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="cleaners"><span class="task-text">All-purpose bathroom disinfectant spray</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="cleaners"><span class="task-text">Toilet bowl cleaner; glass / mirror cleaner</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="cleaners"><span class="task-text">Shower / tub scrub cleaner</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="cleaners"><span class="task-text">White vinegar spray, optional (never mixed with bleach)</span></label></li>
+    </ul>
+    <h2>TOOLS</h2>
+    <ul class="checks">
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="tools"><span class="task-text">Toilet brush (one per bathroom, stays there)</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="tools"><span class="task-text">Scrub brush and a grout / old toothbrush</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="tools"><span class="task-text">Sponge or scrub pad</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="tools"><span class="task-text">3 separate, labelled cloths: <strong>MIRROR, SINK, and TOILET ONLY</strong> — label them with a marker so they never get mixed up</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="tools"><span class="task-text">Rubber gloves</span></label></li>
+    </ul>
+    <div class="zone-note">After each clean: toilet cloth goes straight to laundry. Mirror and sink cloths go to laundry if dirty. Never put a used toilet cloth back in the caddy.</div>
+    <h2>RESTOCK SUPPLIES</h2>
+    <ul class="checks">
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="restock"><span class="task-text">Trash bags, small size; paper towels or a spare cloth</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="restock"><span class="task-text">Extra toilet paper rolls; hand soap refill</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="caddy" data-zone-group="restock"><span class="task-text">Disinfecting wipes (optional backup)</span></label></li>
+    </ul>
+    <div class="zone-note"><strong>Restock rule:</strong> whoever uses the last of something writes it here and tells a parent at check time — not days later when it is gone.</div>
+    <label class="need-buy">Need to buy: <input type="text" data-need-buy="0" autocomplete="off"></label>
+    <label class="need-buy">Need to buy: <input type="text" data-need-buy="1" autocomplete="off"></label>
+    <label class="need-buy">Need to buy: <input type="text" data-need-buy="2" autocomplete="off"></label>
+    <div class="actions"><button type="button" data-zone-reset="caddy">Start fresh</button></div>
+      </div>
+    </div>
+    <div class="actions"><button type="button" data-zone-reset="bathrooms">Start fresh</button></div>
+  </section>
+
+
+  <section class="zone-panel" id="panel-laundry" aria-label="Laundry sorting checklist">
+    <h1>Laundry — <span>sorting only</span></h1>
+    <p class="lede">If the bathroom is also the laundry room, do this after the bathroom clean — <strong>wash your hands first.</strong> Mom does the washing, folding, and putting away.</p>
+    <div class="zone-progress" data-zone-progress="laundry"></div>
+    <h2>SORT IT</h2>
+    <ul class="checks">
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="laundry" data-zone-group="sort" data-reset="daily"><span class="task-text">Pick up all laundry from the floor, hamper, and behind the door — nothing left on the floor</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="laundry" data-zone-group="sort" data-reset="daily"><span class="task-text">Sort into separate baskets / piles: <strong>Whites and lights | Darks | Towels and bedding | Delicates / special care</strong> (check the label if unsure)</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="laundry" data-zone-group="sort" data-reset="daily"><span class="task-text">Check pockets, close zippers, and turn printed shirts inside out as you sort</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="laundry" data-zone-group="sort" data-reset="daily"><span class="task-text">Put each sorted basket in its spot — sorted laundry does not stay in piles on the floor</span></label></li>
+    <li class="check"><label class="task"><input class="zone-cb" type="checkbox" data-zone-check="laundry" data-zone-group="sort" data-reset="daily"><span class="task-text">Tell Mom when a pile is a full load, ready to wash</span></label></li>
+    </ul>
+    <div class="actions"><button type="button" data-zone-reset="laundry">Start fresh</button></div>
   </section>
 </main>
 
@@ -2226,5 +2357,74 @@
 })();
 </script>
 
+
+<script>
+/* KC-ZONES-V1: zone buttons + per-zone ticks saved on this device.
+   Kitchen ticks/push/settings untouched (zone boxes use .zone-cb, not .cb).
+   Daily groups clear on a new day; weekly + caddy stay until Start fresh. */
+(function(){
+  var KEY="kitchenZones.v1";
+  var state={zone:"kitchen",checks:{},needBuy:["","",""],date:"",caddyOpen:false};
+  try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);if(d&&typeof d==="object")state=d;}}catch(e){}
+  if(!state.checks)state.checks={};
+  if(!Array.isArray(state.needBuy))state.needBuy=["","",""];
+  function today(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"America/Denver"});}catch(e){var n=new Date();return n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate();}}
+  function boxes(zone){return document.querySelectorAll('input.zone-cb[data-zone-check="'+zone+'"]');}
+  function save(){
+    ["living","bathrooms","caddy","laundry"].forEach(function(z){
+      var arr=[];boxes(z).forEach(function(b){arr.push(!!b.checked);});state.checks[z]=arr;
+    });
+    document.querySelectorAll("[data-need-buy]").forEach(function(inp){state.needBuy[+inp.getAttribute("data-need-buy")]=inp.value||"";});
+    state.date=today();
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  }
+  function refresh(){
+    ["living","bathrooms","caddy","laundry"].forEach(function(z){
+      var bs=boxes(z),done=0;
+      bs.forEach(function(b){var li=b.closest("li");if(li)li.classList.toggle("done",b.checked);if(b.checked)done++;});
+      var pr=document.querySelector('[data-zone-progress="'+z+'"]');
+      if(pr)pr.textContent=done+" of "+bs.length+" done"+(done===bs.length&&bs.length?" ✓":"");
+      var badge=document.querySelector('[data-zone-count="'+z+'"]');
+      if(badge)badge.textContent=done?(" "+done+"/"+bs.length):"";
+    });
+  }
+  function setZone(z){
+    if(z==="caddy"){z="bathrooms";state.caddyOpen=true;} if(["kitchen","living","bathrooms","laundry"].indexOf(z)<0)z="kitchen";
+    state.zone=z;document.body.setAttribute("data-zone",z);
+    document.querySelectorAll("[data-zone-btn]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-zone-btn")===z?"true":"false");});
+    window.scrollTo(0,0);
+  }
+  // Restore ticks; clear daily groups if it's a new day
+  var newDay=state.date&&state.date!==today();
+  ["living","bathrooms","caddy","laundry"].forEach(function(z){
+    var saved=Array.isArray(state.checks[z])?state.checks[z]:[];
+    boxes(z).forEach(function(b,i){b.checked=!!saved[i]&&!(newDay&&b.getAttribute("data-reset")==="daily");});
+  });
+  document.querySelectorAll("[data-need-buy]").forEach(function(inp){inp.value=state.needBuy[+inp.getAttribute("data-need-buy")]||"";});
+  document.querySelectorAll("[data-zone-btn]").forEach(function(b){
+    b.addEventListener("click",function(){setZone(b.getAttribute("data-zone-btn"));save();});
+  });
+  document.addEventListener("change",function(e){
+    if(e.target&&e.target.matches&&e.target.matches("input.zone-cb")){refresh();save();}
+  });
+  document.addEventListener("input",function(e){
+    if(e.target&&e.target.hasAttribute&&e.target.hasAttribute("data-need-buy"))save();
+  });
+  document.querySelectorAll("[data-zone-reset]").forEach(function(b){
+    b.addEventListener("click",function(){
+      boxes(b.getAttribute("data-zone-reset")).forEach(function(x){x.checked=false;});
+      refresh();save();
+    });
+  });
+  var caddyDrawer=document.getElementById("caddyDrawer"),caddyToggle=document.getElementById("caddyToggle");
+  function setCaddy(open){state.caddyOpen=!!open;if(caddyDrawer)caddyDrawer.classList.toggle("open",!!open);if(caddyToggle)caddyToggle.setAttribute("aria-expanded",open?"true":"false");}
+  if(caddyToggle)caddyToggle.addEventListener("click",function(){setCaddy(!state.caddyOpen);save();});
+  setCaddy(!!state.caddyOpen);
+  setZone(state.zone||"kitchen");
+  setCaddy(!!state.caddyOpen);
+  refresh();
+  if(newDay)save();
+})();
+</script>
 </body>
 </html>
